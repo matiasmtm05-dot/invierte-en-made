@@ -431,8 +431,9 @@ async function save(){
  if (art){ m.textContent='Guardando…'; try{ await art.publish(buildDoc()); m.textContent='Guardado'; }catch(e){ m.textContent=(e&&e.code==='conflict')?'Otra versión se guardó primero; recarga y repite.':'No se pudo guardar desde esta vista.'; } return; }
  const json = JSON.stringify({wa:S.wa||'',aportes:AP},null,2);
  const box = document.getElementById('jsonout'); box.hidden=false; box.querySelector('textarea').value=json;
- try{ await navigator.clipboard.writeText(json); m.textContent='Datos copiados. Abre aportes.json en GitHub, borra todo, pega y guarda (Commit changes). En un minuto se actualiza la página.'; }
- catch(_){ box.querySelector('textarea').select(); m.textContent='Copia el texto de abajo, abre aportes.json en GitHub, pégalo y guarda (Commit changes).'; }
+ m.textContent='Copia el texto de abajo, abre aportes.json en GitHub, borra todo, pega y guarda (Commit changes). En un minuto se actualiza la página.';
+ box.querySelector('textarea').select();
+ try{ navigator.clipboard.writeText(json).then(()=>{ m.textContent='Datos copiados. Abre aportes.json en GitHub, borra todo, pega y guarda (Commit changes). En un minuto se actualiza la página.'; },()=>{}); }catch(_){}
 }
 render();
 (async()=>{ try{ const r=await fetch('aportes.json',{cache:'no-store'}); if(!r.ok) return; const d=await r.json(); if(d&&Array.isArray(d.aportes)){ AP.splice(0,AP.length,...d.aportes.filter(a=>a&&typeof a.name==='string'&&ITEMS.concat([{id:'libre'}]).some(i=>i.id===a.item)).map(a=>({name:String(a.name).slice(0,40),item:a.item,amt:Math.max(0,+a.amt||0),full:!!a.full,color:/^#[0-9a-f]{6}$/i.test(a.color)?a.color:COLORS[0][0]}))); S.wa=typeof d.wa==='string'?d.wa:''; S.aportes=AP; render(); } }catch(_){} })();
